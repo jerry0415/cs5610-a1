@@ -40,11 +40,19 @@ app.use(session(sessionOptions));
 app.use(express.json());
 Lab5(app);
 
-// Lab 6
 app.get("/lab6/status", (req, res) => {
-  const states = ["disconnected", "connected", "connecting", "disconnecting"];
+  const uri = process.env.DATABASE_CONNECTION_STRING;
+  if (!uri) {
+    res.json({
+      mongo: false,
+      database: "not configured",
+      note: "DATABASE_CONNECTION_STRING is not set.",
+    });
+    return;
+  }
   res.json({
-    status: states[mongoose.connection.readyState] ?? "unknown",
+    mongo: mongoose.connection.readyState === 1,
+    database: "configured",
   });
 });
 

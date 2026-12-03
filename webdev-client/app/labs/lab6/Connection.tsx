@@ -11,7 +11,11 @@ export default function DBConnection() {
   const checkConnection = async () => {
     const response = await fetch(`${HTTP_SERVER}/lab6/status`);
     const data = await response.json();
-    setConnectionStatus(data.status);
+    setConnectionStatus(
+      data.mongo
+        ? `mongo: true (${data.database})`
+        : `mongo: false (${data.database}${data.note ? ` — ${data.note}` : ""})`
+    );
   };
 
   return (
