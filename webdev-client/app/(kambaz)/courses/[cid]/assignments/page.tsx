@@ -1,16 +1,50 @@
+"use client";
+
+import { useEffect } from "react";
+import { useParams, useRouter } from "next/navigation";
 import { FaPlus, FaSearch } from "react-icons/fa";
 import AssignmentItem from "./AssignmentItem";
-import db from "../../../database";
+import { useAssignmentsStore } from "../../../store/assignmentsStore";
+import * as client from "../../client";
 
-export default async function Assignments({
-  params,
-}: {
-  params: Promise<{ cid: string }>;
-}) {
-  const { cid } = await params;
-  const assignments = db.assignments.filter(
-    (assignment) => assignment.course === cid
+export default function Assignments() {
+  const { cid } = useParams();
+  const courseId = typeof cid === "string" ? cid : "";
+  const router = useRouter();
+
+  const assignments = useAssignmentsStore((state) => state.assignments);
+  const setAssignments = useAssignmentsStore((state) => state.setAssignments);
+  const addAssignment = useAssignmentsStore((state) => state.addAssignment);
+  const deleteAssignment = useAssignmentsStore(
+    (state) => state.deleteAssignment
   );
+
+  const reload = async () => {
+    if (!courseId) return;
+    setAssignments(await client.findAssignmentsForCourse(courseId));
+  };
+
+  useEffect(() => {
+    reload();
+  }, [courseId]);
+
+  const onAddAssignment = async () => {
+    const created = await client.createAssignmentForCourse(courseId, {
+      title: "New Assignment",
+      description: "New Assignment Description",
+      points: 100,
+      due: "2024-05-13",
+      available: "2024-05-06",
+    });
+    addAssignment(created);
+    router.push(`/courses/${courseId}/assignments/${created._id}`);
+  };
+
+  const onDeleteAssignment = async (assignmentId: string) => {
+    await client.deleteAssignment(assignmentId);
+    deleteAssignment(assignmentId);
+  };
+
   return (
     <div id="wd-assignments">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -34,6 +68,7 @@ export default async function Assignments({
             id="wd-add-assignment"
             type="button"
             className="inline-flex items-center gap-1 rounded bg-red-600 px-3 py-1.5 text-sm font-medium text-white"
+            onClick={onAddAssignment}
           >
             <FaPlus /> Assignment
           </button>
@@ -47,6 +82,7 @@ export default async function Assignments({
         <button
           type="button"
           className="inline-flex items-center rounded border bg-white px-2 py-0.5 text-sm"
+          onClick={onAddAssignment}
         >
           <FaPlus />
         </button>
@@ -55,10 +91,11 @@ export default async function Assignments({
         {assignments.map((assignment) => (
           <AssignmentItem
             key={assignment._id}
-            cid={cid}
+            cid={courseId}
             aid={assignment._id}
             title={assignment.title}
             details={`Multiple Modules | Not available until ${assignment.available} | Due ${assignment.due} | ${assignment.points} pts`}
+            onDelete={() => onDeleteAssignment(assignment._id)}
           />
         ))}
       </ul>
