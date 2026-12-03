@@ -25,6 +25,9 @@ export default function Labs() {
           <Link href="/labs/lab5">Lab 5</Link>
         </li>
         <li>
+          <Link href="/labs/lab6">Lab 6</Link>
+        </li>
+        <li>
           <a
             href="https://github.com/jerry0415/cs5610-a1"
             id="wd-github"
