@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { FaPlus } from "react-icons/fa";
-import PeopleTable from "../../courses/[cid]/people/table/page";
+import PeopleTable from "../../courses/[cid]/people/Table";
 import * as client from "../client";
 
 export type User = {
