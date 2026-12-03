@@ -1,7 +1,6 @@
 import Link from "next/link";
 
 export default function Labs() {
-  const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER;
   return (
     <div id="wd-labs">
       <h1>Labs</h1>
@@ -39,7 +38,7 @@ export default function Labs() {
         </li>
         <li>
           <a
-            href="https://github.com/jerry0415/cs5610-a1/tree/main/webdev-server"
+            href="https://github.com/jerry0415/webdev-server/tree/a6"
             id="wd-github-node"
             target="_blank"
             rel="noreferrer"

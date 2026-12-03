@@ -3,20 +3,29 @@
 import { useState } from "react";
 
 export default function DBConnection() {
+  const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER;
   const [connectionStatus, setConnectionStatus] = useState(
     "Click to read the connection status."
   );
 
-  const checkConnection = async () => {};
+  const checkConnection = async () => {
+    const response = await fetch(`${HTTP_SERVER}/lab6/status`);
+    const data = await response.json();
+    setConnectionStatus(data.status);
+  };
 
   return (
     <div id="wd-lab6-connection">
       <h3>MongoDB connection</h3>
       <p>
-        Students set DATABASE_CONNECTION_STRINGon Express. This demo checks the
-        server&apos;s database connection status.
+        Students set <code>DATABASE_CONNECTION_STRING</code> on Express. This
+        demo checks the server&apos;s database connection status.
       </p>
-      <button id="wd-lab6-connection-button" onClick={checkConnection}>
+      <button
+        id="wd-lab6-connection-button"
+        type="button"
+        onClick={checkConnection}
+      >
         Read Connection Status
       </button>
       <p>{connectionStatus}</p>
