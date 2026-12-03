@@ -1,0 +1,58 @@
+"use client";
+
+import Link from "next/link";
+import { useParams, usePathname } from "next/navigation";
+import { useCoursesStore } from "../../../store/coursesStore";
+import { useAccountContext } from "../../../account/AccountContext";
+
+const tabClass = "pb-1 text-neutral-600 no-underline hover:text-neutral-900";
+const tabActive = "border-b-2 border-blue-600 font-semibold text-blue-700";
+
+export default function PazzaLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const { cid } = useParams();
+  const courseId = typeof cid === "string" ? cid : "";
+  const courses = useCoursesStore((s) => s.courses);
+  const course = courses.find((c) => c._id === courseId);
+  const { currentUser } = useAccountContext();
+  const base = `/courses/${courseId}/piazza`;
+
+  const pathname = usePathname() ?? "";
+  const isManage = pathname.startsWith(`${base}/manage`);
+
+  return (
+    <div id="wd-pazza" className="flex min-h-0 flex-col">
+      <header className="sticky top-0 z-20 flex flex-wrap items-center gap-4 border-b border-neutral-300 bg-white px-2 py-2">
+        <span className="text-xl font-bold text-blue-700">pazza</span>
+        <span className="font-medium">
+          {course?.name ?? course?.number ?? courseId}
+        </span>
+        <nav className="flex gap-4 text-sm pl-10">
+          <Link
+            href={base}
+            className={`${tabClass} ${!isManage ? tabActive : ""}`}
+          >
+            Q&A
+          </Link>
+          <Link
+            href={`${base}/manage`}
+            className={`${tabClass} ${isManage ? tabActive : ""}`}
+          >
+            Manage Class
+          </Link>
+        </nav>
+        <span className="ml-auto text-sm font-bold">
+          {currentUser
+            ? `${currentUser.firstName ?? ""} ${currentUser.lastName ?? ""}`.trim() ||
+              currentUser.username
+            : ""}
+        </span>
+      </header>
+
+      <div className="min-h-0 flex-1">{children}</div>
+    </div>
+  );
+}
