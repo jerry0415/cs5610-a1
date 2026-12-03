@@ -49,7 +49,7 @@ export default function Labs() {
         </li>
         <li>
           <a
-            href={HTTP_SERVER}
+            href="https://webdev-server-fcod.onrender.com"
             id="wd-http-server"
             target="_blank"
             rel="noreferrer"

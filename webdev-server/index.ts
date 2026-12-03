@@ -39,6 +39,15 @@ if (process.env.SERVER_ENV !== "development") {
 app.use(session(sessionOptions));
 app.use(express.json());
 Lab5(app);
+
+// Lab 6
+app.get("/lab6/status", (req, res) => {
+  const states = ["disconnected", "connected", "connecting", "disconnecting"];
+  res.json({
+    status: states[mongoose.connection.readyState] ?? "unknown",
+  });
+});
+
 Hello(app);
 UserRoutes(app);
 CourseRoutes(app);
