@@ -6,6 +6,7 @@ import { useAccountContext } from "../../../../account/AccountContext";
 import { MOCK_ANSWERS, MOCK_POSTS } from "../mockData";
 import { computeGlanceStats } from "../utils/statsUtils";
 import * as client from "../../../client";
+import { sectionTitle } from "../styles";
 
 export default function ClassAtAGlance() {
   const { cid } = useParams();
@@ -44,7 +45,7 @@ export default function ClassAtAGlance() {
       id="wd-pazza-cgs"
       className="max-w-md space-y-2 text-sm text-neutral-800"
     >
-      <h3 className="mb-3 text-lg font-semibold">Class at a Glance</h3>
+      <h3 className={sectionTitle}>Class at a Glance</h3>
       <p>{stats.unread} unread post(s)</p>
       <p>{stats.unanswered} unanswered post(s)</p>
       <p>

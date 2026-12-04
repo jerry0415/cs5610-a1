@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { MOCK_POSTS } from "../mockData";
 import PostWeekGroups from "./PostWeekGroups";
+import { btnIcon, btnPrimary, inputFull } from "../styles";
 
 export default function PostsSidebar({
   selectedFolderId,
@@ -31,7 +32,7 @@ export default function PostsSidebar({
   if (!expanded) {
     return (
       <div id="wd-pazza-lops" className="w-auto">
-        <button type="button" onClick={toggleExpanded} className="h-8 w-8">
+        <button type="button" onClick={toggleExpanded} className={btnIcon}>
           ▶
         </button>
       </div>
@@ -41,21 +42,14 @@ export default function PostsSidebar({
   return (
     <div id="wd-pazza-lops" className="w-72">
       <div className="mb-2 flex gap-2">
-        <button type="button" onClick={toggleExpanded} className="h-8 w-8">
+        <button type="button" onClick={toggleExpanded} className={btnIcon}>
           ◀
         </button>
-        <button
-          type="button"
-          onClick={onNewPost}
-          className="rounded bg-blue-600 px-2 py-1 text-sm text-white"
-        >
+        <button type="button" onClick={onNewPost} className={btnPrimary}>
           New Post
         </button>
       </div>
-      <input
-        placeholder="Search posts..."
-        className="mb-3 w-full rounded border px-2 py-1 text-sm"
-      />
+      <input placeholder="Search posts..." className={inputFull} />
       <hr className="my-2 border-neutral-200" />
       <div className="flex flex-col gap-2">
         <PostWeekGroups

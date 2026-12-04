@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { PazzaFolder } from "../types";
+import { inputClass, btnPrimary, btnSecondary } from "../styles";
 
 type Props = {
   folders: PazzaFolder[];
@@ -57,7 +58,7 @@ export default function ManageFolders({ folders, courseId, onChange }: Props) {
 
       <div className="flex gap-2">
         <input
-          className="flex-1 rounded border px-2 py-1 text-sm"
+          className={inputClass}
           placeholder="New folder name"
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
@@ -73,7 +74,7 @@ export default function ManageFolders({ folders, courseId, onChange }: Props) {
 
       <button
         type="button"
-        className="rounded border px-3 py-1 text-sm text-red-600 disabled:opacity-40"
+        className={btnSecondary}
         disabled={selectedIds.length === 0}
         onClick={deleteSelected}
       >
@@ -95,18 +96,18 @@ export default function ManageFolders({ folders, courseId, onChange }: Props) {
             {editingId === f._id ? (
               <>
                 <input
-                  className="flex-1 rounded border px-2 py-1"
+                  className={inputClass}
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
                 />
-                <button
-                  type="button"
-                  className="text-blue-700"
-                  onClick={saveEdit}
-                >
+                <button type="button" className={btnPrimary} onClick={saveEdit}>
                   Save
                 </button>
-                <button type="button" onClick={() => setEditingId(null)}>
+                <button
+                  type="button"
+                  className={btnSecondary}
+                  onClick={() => setEditingId(null)}
+                >
                   Cancel
                 </button>
               </>
@@ -117,7 +118,7 @@ export default function ManageFolders({ folders, courseId, onChange }: Props) {
                 </label>
                 <button
                   type="button"
-                  className="text-blue-700"
+                  className={btnPrimary}
                   onClick={() => startEdit(f)}
                 >
                   Edit

@@ -33,13 +33,6 @@ export default function ManageClassPage() {
     );
   }
 
-  const tabClass = (active: boolean) =>
-    `border-0 bg-transparent px-3 py-2 text-sm ${
-      active
-        ? "border-b-2 border-blue-600 font-semibold text-blue-700"
-        : "text-neutral-600"
-    }`;
-
   return (
     <div id="wd-pazza-mcs" className="space-y-4">
       {tab === "folders" && (

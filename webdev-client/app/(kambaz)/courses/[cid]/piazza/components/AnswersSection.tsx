@@ -6,6 +6,7 @@ import type { PazzaAnswer } from "../types";
 import { isInstructor } from "../utils/permissions";
 import ContentItem from "./shared/ContentItem";
 import type { PazzaAuthorRole } from "../types";
+import { sectionTitle, mutedText, textareaClass, btnPrimary } from "../styles";
 
 type Props = { postId: string };
 
@@ -47,9 +48,9 @@ export default function AnswersSection({ postId }: Props) {
 
   const renderList = (title: string, list: PazzaAnswer[]) => (
     <section className="space-y-2">
-      <h3 className="font-semibold">{title}</h3>
+      <h3 className={sectionTitle}>{title}</h3>
       {list.length === 0 ? (
-        <p className="text-sm text-neutral-500">No answers yet</p>
+        <p className={mutedText}>No answers yet</p>
       ) : (
         list.map((a) => (
           <ContentItem
@@ -57,8 +58,14 @@ export default function AnswersSection({ postId }: Props) {
             authorId={a.author}
             authorLabel={a.authorName ?? a.author}
             timestamp={new Date(a.createdAt).toLocaleString()}
-            body={<div className="whitespace-pre-wrap">{a.content}</div>}
-            onEdit={() => {}}
+            text={a.content}
+            onSave={(nextText) => {
+              setAnswers((prev) =>
+                prev.map((x) =>
+                  x._id === a._id ? { ...x, content: nextText } : x
+                )
+              );
+            }}
             onDelete={() =>
               setAnswers((prev) => prev.filter((x) => x._id !== a._id))
             }
@@ -75,7 +82,7 @@ export default function AnswersSection({ postId }: Props) {
       {!instructor && (
         <div className="space-y-2">
           <textarea
-            className="w-full rounded border px-2 py-1 text-sm"
+            className={textareaClass}
             rows={4}
             placeholder="Post a student answer..."
             value={draft}
@@ -97,11 +104,7 @@ export default function AnswersSection({ postId }: Props) {
         </div>
       )}
 
-      <button
-        type="button"
-        className="rounded bg-blue-600 px-3 py-1 text-sm text-white"
-        onClick={postAnswer}
-      >
+      <button type="button" className={btnPrimary} onClick={postAnswer}>
         Post Answer
       </button>
     </div>

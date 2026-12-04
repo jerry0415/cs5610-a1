@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useAccountContext } from "../../../../account/AccountContext";
 import type { PazzaFollowup, PazzaReply } from "../types";
 import ContentItem from "./shared/ContentItem";
+import { textareaClass, btnPrimary, btnSecondary, inputClass } from "../styles";
 
 type Props = { postId: string };
 
@@ -57,17 +58,13 @@ export default function FollowupDiscussion({ postId }: Props) {
 
       <div className="space-y-2">
         <textarea
-          className="w-full rounded border px-2 py-1 text-sm"
+          className={textareaClass}
           rows={3}
           placeholder="Start a new followup discussion"
           value={newText}
           onChange={(e) => setNewText(e.target.value)}
         />
-        <button
-          type="button"
-          className="rounded bg-blue-600 px-3 py-1 text-sm text-white"
-          onClick={createFollowup}
-        >
+        <button type="button" className={btnPrimary} onClick={createFollowup}>
           Start followup
         </button>
       </div>
@@ -96,8 +93,14 @@ export default function FollowupDiscussion({ postId }: Props) {
                 {fu.resolved ? "Unresolved" : "Resolved"}
               </button>
             }
-            body={<div className="whitespace-pre-wrap">{fu.content}</div>}
-            onEdit={() => {}}
+            text={fu.content}
+            onSave={(nextText) => {
+              setFollowups((prev) =>
+                prev.map((x) =>
+                  x._id === fu._id ? { ...x, content: nextText } : x
+                )
+              );
+            }}
             onDelete={() =>
               setFollowups((prev) => prev.filter((x) => x._id !== fu._id))
             }
@@ -110,8 +113,14 @@ export default function FollowupDiscussion({ postId }: Props) {
                 authorId={r.author}
                 authorLabel={r.authorName ?? r.author}
                 timestamp={new Date(r.createdAt).toLocaleString()}
-                body={<div className="whitespace-pre-wrap">{r.content}</div>}
-                onEdit={() => {}}
+                text={r.content}
+                onSave={(nextText) => {
+                  setFollowups((prev) =>
+                    prev.map((x) =>
+                      x._id === r._id ? { ...x, content: nextText } : x
+                    )
+                  );
+                }}
                 onDelete={() => {}}
               />
             </div>
@@ -129,14 +138,14 @@ function ReplyBox({ onSubmit }: { onSubmit: (text: string) => void }) {
   return (
     <div className="flex gap-2">
       <input
-        className="flex-1 rounded border px-2 py-1 text-sm"
+        className={inputClass}
         placeholder="Reply..."
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
       <button
         type="button"
-        className="rounded border px-2 text-sm"
+        className={btnSecondary}
         onClick={() => {
           onSubmit(text);
           setText("");

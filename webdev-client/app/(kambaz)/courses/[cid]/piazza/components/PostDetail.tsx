@@ -31,24 +31,19 @@ export default function PostDetail({ postId }: Props) {
   return (
     <div id="wd-pazza-post-detail" className="space-y-6">
       <ContentItem
+        title={post.summary}
+        subtitle={`${post.viewers.length} views · Folders: ${folderNames}`}
+        text={post.details}
         authorId={post.author}
         authorLabel={post.author}
         timestamp={formatTime(post.createdAt)}
-        meta={
-          <div className="mb-1 space-y-1">
-            <h2 className="text-xl font-bold">{post.summary}</h2>
-            <p className="text-xs text-neutral-500">
-              {post.views ?? 0} views · Folders: {folderNames}
-            </p>
-          </div>
-        }
-        onEdit={() => {
-          /* later: edit mode */
+        onSave={(next) => {
+          console.log("onSave", next);
+          /* update post.details */
         }}
         onDelete={() => {
-          /* later */
+          /* ... */
         }}
-        body={<div className="whitespace-pre-wrap">{post.details}</div>}
       />
 
       {post.type === "QUESTION" ? <AnswersSection postId={post._id} /> : null}

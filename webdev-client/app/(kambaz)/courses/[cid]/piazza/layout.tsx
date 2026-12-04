@@ -7,9 +7,7 @@ import { useAccountContext } from "../../../account/AccountContext";
 import { isInstructor } from "./utils/permissions";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-
-const tabClass = "pb-1 text-neutral-600 no-underline hover:text-neutral-900";
-const tabActive = "border-b-2 border-blue-600 font-semibold text-blue-700";
+import { tabClass, tabActive } from "./styles";
 
 export default function PazzaLayout({
   children,

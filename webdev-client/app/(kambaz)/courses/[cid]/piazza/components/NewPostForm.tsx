@@ -2,6 +2,13 @@
 
 import { useState } from "react";
 import type { PazzaFolder } from "../types";
+import {
+  inputFull,
+  textareaClass,
+  errorText,
+  btnPrimary,
+  btnSecondary,
+} from "../styles";
 
 type Props = {
   folders: PazzaFolder[];
@@ -122,7 +129,7 @@ export default function NewPostForm({ folders, onCancel, onCreated }: Props) {
       <div>
         <label className="text-sm font-medium">Summary</label>
         <input
-          className="mt-1 w-full rounded border px-2 py-1 text-sm"
+          className={inputFull}
           maxLength={100}
           value={summary}
           onChange={(e) => {
@@ -139,7 +146,7 @@ export default function NewPostForm({ folders, onCancel, onCreated }: Props) {
       <div>
         <label className="text-sm font-medium">Details</label>
         <textarea
-          className="mt-1 w-full rounded border px-2 py-1 text-sm"
+          className={textareaClass}
           rows={8}
           value={details}
           onChange={(e) => {
@@ -148,25 +155,14 @@ export default function NewPostForm({ folders, onCancel, onCreated }: Props) {
           }}
           placeholder="Write your question or note..."
         />
-        {errors.details && (
-          <p className="mt-1 text-sm text-red-600">{errors.details}</p>
-        )}
-        RTE here
+        {errors.details && <p className={errorText}>{errors.details}</p>}
       </div>
 
       <div className="flex gap-2">
-        <button
-          type="button"
-          onClick={submit}
-          className="rounded bg-blue-600 px-3 py-2 text-sm text-white"
-        >
+        <button type="button" onClick={submit} className={btnPrimary}>
           {type === "QUESTION" ? "Post My Question" : "Post My Note"}
         </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          className="rounded border px-3 py-2 text-sm"
-        >
+        <button type="button" onClick={onCancel} className={btnSecondary}>
           Cancel
         </button>
       </div>

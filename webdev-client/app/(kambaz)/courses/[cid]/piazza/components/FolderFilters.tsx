@@ -1,6 +1,7 @@
 "use client";
 
 import type { PazzaFolder } from "../types";
+import { folderChipClass } from "../styles";
 
 type Props = {
   folders: PazzaFolder[];
@@ -25,11 +26,7 @@ export default function FolderFilters({
             key={folder._id}
             type="button"
             onClick={() => onSelect(active ? null : folder._id)}
-            className={
-              active
-                ? "font-semibold text-blue-700 underline"
-                : "text-neutral-600 hover:text-neutral-900"
-            }
+            className={folderChipClass(active)}
           >
             {folder.name}
           </button>
