@@ -9,6 +9,10 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { tabClass, tabActive } from "./styles";
 
+// for rich text editing
+import "@uiw/react-md-editor/markdown-editor.css";
+import "@uiw/react-markdown-preview/markdown.css";
+
 export default function PazzaLayout({
   children,
 }: {

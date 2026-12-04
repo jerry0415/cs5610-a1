@@ -7,6 +7,7 @@ import PostsSidebar from "./components/PostsSidebar";
 import ClassAtAGlance from "./components/ClassAtAGlance";
 import NewPostForm from "./components/NewPostForm";
 import PostDetail from "./components/PostDetail";
+import { MOCK_POSTS } from "./mockData";
 
 // What to be displayed in the post screen
 type Panel = "glance" | "new" | "detail";
@@ -26,6 +27,12 @@ export default function Piazza() {
     setSelectedPostId(postId);
     setPanel("detail");
   };
+
+  const openEditPost = (postId: string) => {
+    setSelectedPostId(postId);
+    setPanel("new");
+  };
+
   const showGlance = () => {
     setSelectedPostId(null);
     setPanel("glance");
@@ -50,15 +57,23 @@ export default function Piazza() {
         </div>
         <div className="min-w-0 flex-1 overflow-y-auto">
           {panel === "glance" && <ClassAtAGlance />}
+          {panel === "detail" && selectedPostId && (
+            <PostDetail postId={selectedPostId} onEditPost={openEditPost} />
+          )}
           {panel === "new" && (
             <NewPostForm
               folders={MOCK_FOLDERS}
-              onCancel={showGlance}
-              onCreated={(postId) => openPost(postId)} // later: after API create
+              initialPost={
+                selectedPostId
+                  ? MOCK_POSTS.find((p) => p._id === selectedPostId)
+                  : undefined
+              }
+              onCancel={() =>
+                selectedPostId ? openPost(selectedPostId) : showGlance()
+              }
+              onCreated={(id) => openPost(id)}
+              onUpdated={(id) => openPost(id)}
             />
-          )}
-          {panel === "detail" && selectedPostId && (
-            <PostDetail postId={selectedPostId} />
           )}
         </div>
       </div>

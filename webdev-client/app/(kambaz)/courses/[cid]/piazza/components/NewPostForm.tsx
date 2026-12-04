@@ -9,11 +9,17 @@ import {
   btnPrimary,
   btnSecondary,
 } from "../styles";
+import dynamic from "next/dynamic";
+import type { PazzaPost } from "../types";
+
+const MDEditor = dynamic(() => import("@uiw/react-md-editor"), { ssr: false });
 
 type Props = {
   folders: PazzaFolder[];
   onCancel: () => void;
   onCreated: (postId: string) => void;
+  onUpdated: (postId: string) => void;
+  initialPost?: PazzaPost; // for edit
 };
 
 // track inline form errors
@@ -23,14 +29,27 @@ type FormErrors = {
   details?: string;
 };
 
-export default function NewPostForm({ folders, onCancel, onCreated }: Props) {
-  const [type, setType] = useState<"QUESTION" | "NOTE">("QUESTION");
+export default function NewPostForm({
+  folders,
+  initialPost,
+  onCancel,
+  onCreated,
+  onUpdated,
+}: Props) {
+  const isEdit = Boolean(initialPost);
+
+  // seed from initialPost to support edit
+  const [type, setType] = useState<"QUESTION" | "NOTE">(
+    initialPost?.type ?? "QUESTION"
+  );
   const [visibility, setVisibility] = useState<"EVERYONE" | "SELECTED">(
     "EVERYONE"
   );
-  const [selectedFolderIds, setSelectedFolderIds] = useState<string[]>([]);
-  const [summary, setSummary] = useState("");
-  const [details, setDetails] = useState("");
+  const [selectedFolderIds, setSelectedFolderIds] = useState<string[]>(
+    initialPost?.folders ?? []
+  );
+  const [summary, setSummary] = useState(initialPost?.summary ?? "");
+  const [details, setDetails] = useState(initialPost?.details ?? "");
   const [errors, setErrors] = useState<FormErrors>({});
 
   const toggleFolder = (id: string) => {
@@ -56,7 +75,11 @@ export default function NewPostForm({ folders, onCancel, onCreated }: Props) {
     // if there are any errors, block submission
     if (Object.keys(err).length > 0) return;
 
-    onCreated("create mock");
+    if (isEdit && initialPost) {
+      onUpdated?.(initialPost._id); // later: API update with form values
+    } else {
+      onCreated("create mock");
+    }
   };
 
   return (
@@ -145,22 +168,24 @@ export default function NewPostForm({ folders, onCancel, onCreated }: Props) {
 
       <div>
         <label className="text-sm font-medium">Details</label>
-        <textarea
-          className={textareaClass}
-          rows={8}
+        <MDEditor
           value={details}
-          onChange={(e) => {
-            setDetails(e.target.value);
+          onChange={(v) => {
+            setDetails(v ?? "");
             setErrors((prev) => ({ ...prev, details: undefined }));
           }}
-          placeholder="Write your question or note..."
+          height={280}
         />
         {errors.details && <p className={errorText}>{errors.details}</p>}
       </div>
 
       <div className="flex gap-2">
         <button type="button" onClick={submit} className={btnPrimary}>
-          {type === "QUESTION" ? "Post My Question" : "Post My Note"}
+          {isEdit
+            ? "Save Changes"
+            : type === "QUESTION"
+              ? "Post My Question"
+              : "Post My Note"}
         </button>
         <button type="button" onClick={onCancel} className={btnSecondary}>
           Cancel
