@@ -5,6 +5,8 @@ import { useParams, usePathname } from "next/navigation";
 import { useCoursesStore } from "../../../store/coursesStore";
 import { useAccountContext } from "../../../account/AccountContext";
 import { isInstructor } from "./utils/permissions";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 const tabClass = "pb-1 text-neutral-600 no-underline hover:text-neutral-900";
 const tabActive = "border-b-2 border-blue-600 font-semibold text-blue-700";
@@ -20,6 +22,7 @@ export default function PazzaLayout({
   const course = courses.find((c) => c._id === courseId);
   const { currentUser } = useAccountContext();
   const base = `/courses/${courseId}/piazza`;
+  const router = useRouter();
 
   const pathname = usePathname() ?? "";
   const isManage = pathname.startsWith(`${base}/manage`);
@@ -27,10 +30,27 @@ export default function PazzaLayout({
   // TODO: make it visible for easy debugging, revert later
   const instructor = isInstructor(currentUser) || true;
 
+  // I'm adding a login guard here so that enrollment data is used
+  useEffect(() => {
+    if (!currentUser) {
+      router.replace("/account/signin");
+    }
+  }, [currentUser, router]);
+  if (!currentUser) {
+    return (
+      <p className="p-3 text-sm text-neutral-500">Redirecting to sign in…</p>
+    );
+  }
+
   return (
     <div id="wd-pazza" className="flex min-h-0 flex-col">
       <header className="sticky top-0 z-20 flex flex-wrap items-center gap-4 border-b border-neutral-300 bg-white px-2 py-2">
-        <span className="text-xl font-bold text-blue-700">pazza</span>
+        <Link
+          href={base}
+          className="text-xl font-bold text-blue-700 no-underline"
+        >
+          pazza
+        </Link>
         <span className="font-medium">
           {course?.name ?? course?.number ?? courseId}
         </span>
