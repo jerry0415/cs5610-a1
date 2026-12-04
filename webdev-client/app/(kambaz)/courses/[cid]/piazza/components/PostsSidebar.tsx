@@ -4,10 +4,16 @@ import PostWeekGroups from "./PostWeekGroups";
 
 export default function PostsSidebar({
   selectedFolderId,
+  selectedPostId,
+  onNewPost,
+  onSelectPost,
 }: {
   selectedFolderId: string | null;
+  selectedPostId: string | null;
+  onNewPost: () => void;
+  onSelectPost: (postId: string) => void;
 }) {
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(true);
 
   const toggleExpanded = () => {
     setExpanded(!expanded);
@@ -40,6 +46,7 @@ export default function PostsSidebar({
         </button>
         <button
           type="button"
+          onClick={onNewPost}
           className="rounded bg-blue-600 px-2 py-1 text-sm text-white"
         >
           New Post
@@ -51,7 +58,11 @@ export default function PostsSidebar({
       />
       <hr className="my-2 border-neutral-200" />
       <div className="flex flex-col gap-2">
-        <PostWeekGroups posts={posts} />
+        <PostWeekGroups
+          posts={posts}
+          selectedPostId={selectedPostId}
+          onSelectPost={onSelectPost}
+        />
       </div>
     </div>
   );
