@@ -16,7 +16,7 @@ export default function FolderFilters({
   return (
     <div
       id="wd-pazza-folder-filters"
-      className="flex flex-wrap gap-3 border-b border-neutral-200 py-2 text-sm"
+      className="sticky top-12 z-10 flex flex-wrap gap-3 border-b border-neutral-200 bg-white py-2 text-sm"
     >
       {folders.map((folder) => {
         const active = selectedFolderId === folder._id;
