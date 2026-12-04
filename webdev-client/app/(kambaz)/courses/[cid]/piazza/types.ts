@@ -15,6 +15,7 @@ export type PazzaPost = {
   authorRole: "STUDENT" | "FACULTY" | "TA" | "ADMIN";
   createdAt: string;
   views: number;
+  viewers: string[];
 };
 
 export type PazzaAuthorRole = "STUDENT" | "FACULTY" | "TA" | "ADMIN";

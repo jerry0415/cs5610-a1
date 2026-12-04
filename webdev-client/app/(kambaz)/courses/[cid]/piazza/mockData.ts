@@ -25,7 +25,8 @@ export const MOCK_POSTS: PazzaPost[] = [
     author: "123", // iron_man — Tony Stark
     authorRole: "STUDENT",
     createdAt: "2026-03-03T18:00:00.000Z",
-    views: 12,
+    views: 3,
+    viewers: ["234", "345", "678"], // iron_man (123) has NOT viewed → unread for him
   },
   {
     _id: "p2",
@@ -38,7 +39,8 @@ export const MOCK_POSTS: PazzaPost[] = [
     author: "678", // faculty — Nick Fury
     authorRole: "FACULTY",
     createdAt: "2026-03-02T15:30:00.000Z",
-    views: 40,
+    views: 2,
+    viewers: ["123", "234"], // iron_man has viewed
   },
   {
     _id: "p3",
@@ -50,7 +52,8 @@ export const MOCK_POSTS: PazzaPost[] = [
     author: "123", // iron_man
     authorRole: "STUDENT",
     createdAt: "2026-03-01T10:00:00.000Z",
-    views: 5,
+    views: 0,
+    viewers: [], // nobody viewed → unread for everyone
   },
 ];
 
