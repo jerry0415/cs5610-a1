@@ -25,8 +25,11 @@ export default function PostListItem({ post, selected, onSelect }: Props) {
       type="button"
       id={`wd-pazza-post-${post._id}`}
       onClick={() => onSelect?.(post._id)}
-      className={`w-full rounded-lg border border-neutral-200 bg-transparent px-2 py-2 text-left hover:bg-neutral-50 ${
-        selected ? "bg-blue-50" : ""
+      // border color changes when selected
+      className={`w-full rounded-lg border px-2 py-2 text-left ${
+        selected
+          ? "border-blue-500 bg-blue-50"
+          : "border-neutral-200 bg-white hover:bg-neutral-50"
       }`}
     >
       <div className="flex items-start justify-between gap-2">

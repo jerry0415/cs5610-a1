@@ -6,6 +6,7 @@ import { MOCK_FOLDERS } from "./mockData";
 import PostsSidebar from "./components/PostsSidebar";
 import ClassAtAGlance from "./components/ClassAtAGlance";
 import NewPostForm from "./components/NewPostForm";
+import PostDetail from "./components/PostDetail";
 
 // What to be displayed in the post screen
 type Panel = "glance" | "new" | "detail";
@@ -56,9 +57,9 @@ export default function Piazza() {
               onCreated={(postId) => openPost(postId)} // later: after API create
             />
           )}
-          {/* {panel === "detail" && selectedPostId && (
+          {panel === "detail" && selectedPostId && (
             <PostDetail postId={selectedPostId} />
-          )} */}
+          )}
         </div>
       </div>
     </div>
