@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { MOCK_POSTS } from "../mockData";
+import PostWeekGroups from "./PostWeekGroups";
 
 export default function PostsSidebar({
   selectedFolderId,
@@ -10,6 +12,15 @@ export default function PostsSidebar({
   const toggleExpanded = () => {
     setExpanded(!expanded);
   };
+
+  const posts = MOCK_POSTS.filter((p) =>
+    selectedFolderId ? p.folders.includes(selectedFolderId) : true
+  )
+    .slice()
+    .sort(
+      (a, b) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
 
   if (!expanded) {
     return (
@@ -38,9 +49,10 @@ export default function PostsSidebar({
         placeholder="Search posts..."
         className="mb-3 w-full rounded border px-2 py-1 text-sm"
       />
-      <p className="text-sm text-neutral-500">
-        Posts list… filter: {selectedFolderId ?? "all"}
-      </p>
+      <hr className="my-2 border-neutral-200" />
+      <div className="flex flex-col gap-2">
+        <PostWeekGroups posts={posts} />
+      </div>
     </div>
   );
 }

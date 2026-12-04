@@ -21,10 +21,7 @@ export default function Piazza() {
         <div className="overflow-y-auto border-r border-neutral-200 pr-3">
           <PostsSidebar selectedFolderId={selectedFolderId} />
         </div>
-        <div className="min-w-0 flex-1 overflow-y-auto">
-          {/* <ClassAtAGlance /> */}
-          ClassAtAGlance
-        </div>
+        <div className="min-w-0 flex-1 overflow-y-auto">ClassAtAGlance</div>
       </div>
     </div>
   );
