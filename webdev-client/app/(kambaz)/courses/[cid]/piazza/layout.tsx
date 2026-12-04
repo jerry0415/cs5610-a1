@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import { useCoursesStore } from "../../../store/coursesStore";
 import { useAccountContext } from "../../../account/AccountContext";
+import { isInstructor } from "./utils/permissions";
 
 const tabClass = "pb-1 text-neutral-600 no-underline hover:text-neutral-900";
 const tabActive = "border-b-2 border-blue-600 font-semibold text-blue-700";
@@ -23,6 +24,9 @@ export default function PazzaLayout({
   const pathname = usePathname() ?? "";
   const isManage = pathname.startsWith(`${base}/manage`);
 
+  // TODO: make it visible for easy debugging, revert later
+  const instructor = isInstructor(currentUser) || true;
+
   return (
     <div id="wd-pazza" className="flex min-h-0 flex-col">
       <header className="sticky top-0 z-20 flex flex-wrap items-center gap-4 border-b border-neutral-300 bg-white px-2 py-2">
@@ -37,12 +41,14 @@ export default function PazzaLayout({
           >
             Q&A
           </Link>
-          <Link
-            href={`${base}/manage`}
-            className={`${tabClass} ${isManage ? tabActive : ""}`}
-          >
-            Manage Class
-          </Link>
+          {instructor ? (
+            <Link
+              href={`${base}/manage`}
+              className={`${tabClass} ${isManage ? tabActive : ""}`}
+            >
+              Manage Class
+            </Link>
+          ) : null}
         </nav>
         <span className="ml-auto text-sm font-bold">
           {currentUser
