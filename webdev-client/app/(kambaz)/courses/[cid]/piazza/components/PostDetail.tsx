@@ -24,6 +24,7 @@ export default function PostDetail({ postId, onEditPost }: Props) {
   const { currentUser } = useAccountContext();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const deletePostRemote = usePazzaStore((s) => s.deletePostRemote);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -95,7 +96,7 @@ export default function PostDetail({ postId, onEditPost }: Props) {
                       className="block w-full border-0 bg-transparent px-3 py-1 text-left text-red-600 hover:bg-neutral-50"
                       onClick={() => {
                         setMenuOpen(false);
-                        /* delete later */
+                        deletePostRemote(post._id);
                       }}
                     >
                       Delete

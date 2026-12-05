@@ -1,13 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { inputFull, errorText, btnPrimary, btnSecondary } from "../styles";
 import dynamic from "next/dynamic";
 import type { PazzaPost } from "../types";
 import { usePazzaStore } from "../../../../store/pazzaStore";
+import { useAccountContext } from "../../../../account/AccountContext";
+import * as coursesClient from "../../../client";
 
 const MDEditor = dynamic(() => import("@uiw/react-md-editor"), { ssr: false });
 import { useParams } from "next/navigation";
+
+type CourseUser = {
+  _id: string;
+  firstName?: string;
+  lastName?: string;
+  username?: string;
+  role?: string;
+};
 
 type Props = {
   onCancel: () => void;
@@ -21,6 +31,7 @@ type FormErrors = {
   summary?: string;
   details?: string;
   folders?: string;
+  visibleTo?: string;
 };
 
 export default function NewPostForm({
@@ -51,12 +62,37 @@ export default function NewPostForm({
   const [details, setDetails] = useState(initialPost?.details ?? "");
   const [errors, setErrors] = useState<FormErrors>({});
 
+  const [visibleTo, setVisibleTo] = useState<string[]>(
+    initialPost?.visibleTo ?? []
+  );
+  const [courseUsers, setCourseUsers] = useState<CourseUser[]>([]);
+  const { currentUser } = useAccountContext();
+
+  // get all users for the course
+  useEffect(() => {
+    if (!courseId) return;
+    coursesClient
+      .findUsersForCourse(courseId)
+      .then((users: CourseUser[]) => {
+        // usually exclude self (author always sees their post)
+        setCourseUsers(users.filter((u) => u._id !== currentUser?._id));
+      })
+      .catch(() => setCourseUsers([]));
+  }, [courseId, currentUser?._id]);
+
   const toggleFolder = (id: string) => {
     setSelectedFolderIds((prev) =>
       prev.includes(id) ? prev.filter((f) => f !== id) : [...prev, id]
     );
     // set any folder will clear the folder error if any
     setErrors((prev) => ({ ...prev, folders: undefined }));
+  };
+
+  const toggleVisibleTo = (id: string) => {
+    setVisibleTo((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+    setErrors((prev) => ({ ...prev, visibleTo: undefined }));
   };
 
   const submit = async () => {
@@ -70,9 +106,14 @@ export default function NewPostForm({
     if (!details.trim()) {
       err.details = "Details is required";
     }
+    if (visibility === "SELECTED" && visibleTo.length === 0) {
+      err.visibleTo = "Select at least one recipient";
+    }
+
     setErrors(err);
     // if there are any errors, block submission
     if (Object.keys(err).length > 0) return;
+    console.log("visibleTo", visibility === "SELECTED" ? visibleTo : []);
 
     if (isEdit && initialPost) {
       await updatePostRemote(initialPost._id, {
@@ -81,6 +122,7 @@ export default function NewPostForm({
         details,
         folders: selectedFolderIds,
         visibility,
+        visibleTo: visibility === "SELECTED" ? visibleTo : [],
       });
       onUpdated(initialPost._id);
     } else {
@@ -91,7 +133,7 @@ export default function NewPostForm({
         details,
         folders: selectedFolderIds,
         visibility,
-        visibleTo: [],
+        visibleTo: visibility === "SELECTED" ? visibleTo : [],
       });
       onCreated(created._id);
     }
@@ -139,9 +181,36 @@ export default function NewPostForm({
           Individual Students/Instructors
         </label>
         {visibility === "SELECTED" && (
-          <p className="mt-2 text-sm text-neutral-500">
-            User picker placeholder
-          </p>
+          <div className="mt-2 space-y-1 rounded border border-neutral-200 p-2">
+            <label className="flex items-center gap-2 text-sm font-medium">
+              <input
+                type="checkbox"
+                checked={visibleTo.includes("INSTRUCTORS")}
+                onChange={() => toggleVisibleTo("INSTRUCTORS")}
+              />
+              All Instructors
+            </label>
+            <hr className="border-neutral-200" />
+            {/* one checkbox for each user */}
+            {courseUsers.map((u) => {
+              const label =
+                `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim() || u._id;
+              return (
+                <label key={u._id} className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={visibleTo.includes(u._id)}
+                    onChange={() => toggleVisibleTo(u._id)}
+                  />
+                  <span>{label}</span>
+                  <span className="text-xs text-neutral-400">{u.role}</span>
+                </label>
+              );
+            })}
+            {errors.visibleTo && (
+              <p className={errorText}>{errors.visibleTo}</p>
+            )}
+          </div>
         )}
       </div>
 
