@@ -28,6 +28,7 @@ type PazzaStore = {
     updates: Partial<PazzaPost>
   ) => Promise<void>;
   deletePostRemote: (postId: string) => Promise<void>;
+  markPostViewedRemote: (postId: string, userId: string) => Promise<void>;
 };
 
 export const usePazzaStore = create<PazzaStore>((set) => ({
@@ -85,5 +86,17 @@ export const usePazzaStore = create<PazzaStore>((set) => ({
   deletePostRemote: async (postId) => {
     await client.deletePost(postId);
     set((s) => ({ posts: s.posts.filter((p) => p._id !== postId) }));
+  },
+  markPostViewedRemote: async (postId, userId) => {
+    await client.markPostViewed(postId);
+
+    // add user to viewers list if not already there
+    set((s) => ({
+      posts: s.posts.map((p) =>
+        p._id === postId && !p.viewers.includes(userId)
+          ? { ...p, viewers: [...p.viewers, userId] }
+          : p
+      ),
+    }));
   },
 }));

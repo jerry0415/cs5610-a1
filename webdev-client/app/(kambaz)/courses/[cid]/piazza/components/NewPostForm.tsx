@@ -53,7 +53,7 @@ export default function NewPostForm({
     initialPost?.type ?? "QUESTION"
   );
   const [visibility, setVisibility] = useState<"EVERYONE" | "SELECTED">(
-    "EVERYONE"
+    initialPost?.visibility ?? "EVERYONE"
   );
   const [selectedFolderIds, setSelectedFolderIds] = useState<string[]>(
     initialPost?.folders ?? []

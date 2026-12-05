@@ -25,7 +25,16 @@ export default function PostDetail({ postId, onEditPost }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const deletePostRemote = usePazzaStore((s) => s.deletePostRemote);
+  const markPostViewedRemote = usePazzaStore((s) => s.markPostViewedRemote);
 
+  // track view event
+  useEffect(() => {
+    if (!post || !currentUser?._id) return;
+    if (post.viewers.includes(currentUser._id)) return;
+    markPostViewedRemote(post._id, currentUser._id);
+  }, [post, currentUser?._id, markPostViewedRemote]);
+
+  // fix for action menu should close when clicking outside
   useEffect(() => {
     if (!menuOpen) return;
     const onDown = (e: MouseEvent) => {
