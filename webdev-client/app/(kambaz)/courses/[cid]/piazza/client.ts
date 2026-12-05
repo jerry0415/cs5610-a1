@@ -79,3 +79,47 @@ export const markPostViewed = async (postId: string) => {
   );
   return data;
 };
+
+export const findAnswersForPost = async (postId: string) => {
+  const { data } = await axios.get(`${PAZZA_API}/answers`, {
+    params: { postId },
+  });
+  return data;
+};
+
+export const createAnswer = async (answer: {
+  post: string;
+  course: string;
+  content: string;
+}) => {
+  const { data } = await axiosWithCredentials.post(
+    `${PAZZA_API}/answers`,
+    answer
+  );
+  return data;
+};
+
+export const updateAnswer = async (
+  answerId: string,
+  updates: { content: string }
+) => {
+  const { data } = await axiosWithCredentials.put(
+    `${PAZZA_API}/answers/${answerId}`,
+    updates
+  );
+  return data;
+};
+
+export const deleteAnswer = async (answerId: string) => {
+  const { data } = await axiosWithCredentials.delete(
+    `${PAZZA_API}/answers/${answerId}`
+  );
+  return data;
+};
+
+export const findAnswersForCourse = async (courseId: string) => {
+  const { data } = await axios.get(`${PAZZA_API}/answers`, {
+    params: { courseId },
+  });
+  return data;
+};

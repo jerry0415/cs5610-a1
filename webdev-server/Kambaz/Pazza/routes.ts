@@ -1,9 +1,11 @@
 import FoldersDao from "./Folders/dao";
 import PostsDao from "./Posts/dao";
+import AnswersDao from "./Answers/dao";
 
 export default function PazzaRoutes(app) {
   const foldersDao = FoldersDao();
   const postsDao = PostsDao();
+  const answersDao = AnswersDao();
 
   const findFolderById = async (req, res) => {
     const folder = await foldersDao.findFolderById(req.params.folderId);
@@ -74,7 +76,13 @@ export default function PazzaRoutes(app) {
   };
 
   const deletePost = async (req, res) => {
-    const status = await postsDao.deletePost(req.params.postId);
+    const { postId } = req.params;
+
+    const status = await postsDao.deletePost(postId);
+
+    // when a post is deleted, delete all answers for that post
+    await answersDao.deleteAnswersForPost(postId);
+
     res.send(status);
   };
 
@@ -89,6 +97,40 @@ export default function PazzaRoutes(app) {
       currentUser._id,
     );
     res.send(status);
+  };
+
+  const findAnswers = async (req, res) => {
+    const { postId, courseId } = req.query;
+    if (courseId) {
+      res.json(await answersDao.findAnswersForCourse(courseId));
+      return;
+    }
+    if (postId) {
+      res.json(await answersDao.findAnswersForPost(postId));
+      return;
+    }
+    res.status(400).json({ error: "Provide postId or courseId" });
+  };
+
+  const createAnswer = async (req, res) => {
+    const currentUser = req.session["currentUser"];
+    if (!currentUser) return res.sendStatus(401);
+    const created = await answersDao.createAnswer({
+      ...req.body,
+      author: currentUser._id,
+      authorRole: ["FACULTY", "TA", "ADMIN"].includes(currentUser.role)
+        ? currentUser.role
+        : "STUDENT",
+    });
+    res.json(created);
+  };
+
+  const updateAnswer = async (req, res) => {
+    res.send(await answersDao.updateAnswer(req.params.answerId, req.body));
+  };
+
+  const deleteAnswer = async (req, res) => {
+    res.send(await answersDao.deleteAnswer(req.params.answerId));
   };
 
   // Folder routes
@@ -106,4 +148,10 @@ export default function PazzaRoutes(app) {
   app.put("/api/pazza/posts/:postId", updatePost);
   app.delete("/api/pazza/posts/:postId", deletePost);
   app.post("/api/pazza/posts/:postId/view", markPostViewed);
+
+  // Answer routes
+  app.get("/api/pazza/answers", findAnswers);
+  app.post("/api/pazza/answers", createAnswer);
+  app.put("/api/pazza/answers/:answerId", updateAnswer);
+  app.delete("/api/pazza/answers/:answerId", deleteAnswer);
 }

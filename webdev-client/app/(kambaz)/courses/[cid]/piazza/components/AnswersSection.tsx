@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAccountContext } from "../../../../account/AccountContext";
 import type { PazzaAnswer } from "../types";
 import { isInstructor } from "../utils/permissions";
 import ContentItem from "./shared/ContentItem";
-import type { PazzaAuthorRole } from "../types";
 import { sectionTitle, mutedText, textareaClass, btnPrimary } from "../styles";
+import { usePazzaStore } from "../../../../store/pazzaStore";
+import { useParams } from "next/navigation";
 
 type Props = { postId: string };
 
@@ -15,34 +16,34 @@ export default function AnswersSection({ postId }: Props) {
   const instructor = isInstructor(currentUser);
 
   // mock for now
-  const [answers, setAnswers] = useState<PazzaAnswer[]>([]);
   const [draft, setDraft] = useState("");
+
+  const { cid } = useParams();
+  const courseId = typeof cid === "string" ? cid : "";
+  const allAnswers = usePazzaStore((s) => s.answers);
+  const answers = allAnswers.filter((a) => a.post === postId);
+
+  const loadAnswers = usePazzaStore((s) => s.loadAnswers);
+  const createAnswerRemote = usePazzaStore((s) => s.createAnswerRemote);
+  const updateAnswerRemote = usePazzaStore((s) => s.updateAnswerRemote);
+  const deleteAnswerRemote = usePazzaStore((s) => s.deleteAnswerRemote);
+
+  useEffect(() => {
+    loadAnswers(postId);
+  }, [postId, loadAnswers]);
 
   const studentAnswers = answers.filter((a) => a.authorRole === "STUDENT");
   const instructorAnswers = answers.filter((a) =>
     ["FACULTY", "TA", "ADMIN"].includes(a.authorRole)
   );
 
-  // user in kambaz is just a student
-  const toPazzaAuthorRole = (role: string): PazzaAuthorRole => {
-    if (role === "FACULTY" || role === "TA" || role === "ADMIN") return role;
-    return "STUDENT";
-  };
-
-  const postAnswer = () => {
-    if (!currentUser || !draft.trim()) return;
-    setAnswers((prev) => [
-      ...prev,
-      {
-        _id: `a-${Date.now()}`,
-        post: postId,
-        content: draft.trim(),
-        author: currentUser._id,
-        authorName: `${currentUser.firstName} ${currentUser.lastName}`.trim(),
-        authorRole: toPazzaAuthorRole(currentUser.role),
-        createdAt: new Date().toISOString(),
-      },
-    ]);
+  const postAnswer = async () => {
+    if (!draft.trim()) return;
+    await createAnswerRemote({
+      post: postId,
+      course: courseId,
+      content: draft.trim(),
+    });
     setDraft("");
   };
 
@@ -59,16 +60,8 @@ export default function AnswersSection({ postId }: Props) {
             authorLabel={a.authorName ?? a.author}
             timestamp={new Date(a.createdAt).toLocaleString()}
             text={a.content}
-            onSave={(nextText) => {
-              setAnswers((prev) =>
-                prev.map((x) =>
-                  x._id === a._id ? { ...x, content: nextText } : x
-                )
-              );
-            }}
-            onDelete={() =>
-              setAnswers((prev) => prev.filter((x) => x._id !== a._id))
-            }
+            onSave={(next) => updateAnswerRemote(a._id, next)}
+            onDelete={() => deleteAnswerRemote(a._id)}
           />
         ))
       )}

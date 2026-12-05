@@ -33,6 +33,7 @@ export type PazzaContentBase = {
 // answer targeting a post
 export type PazzaAnswer = PazzaContentBase & {
   post: string;
+  course: string;
   authorRole: PazzaAuthorRole;
 };
 

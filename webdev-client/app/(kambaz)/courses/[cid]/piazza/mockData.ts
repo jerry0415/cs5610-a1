@@ -58,26 +58,26 @@ import type {
 // ];
 
 // Separate from posts — filter by post id in AnswersSection
-export const MOCK_ANSWERS: PazzaAnswer[] = [
-  {
-    _id: "a1",
-    post: "p1",
-    content: "I think it's Sunday 11:59pm based on the calendar.",
-    author: "234",
-    authorName: "Bruce Wayne",
-    authorRole: "STUDENT",
-    createdAt: "2026-03-03T19:00:00.000Z",
-  },
-  {
-    _id: "a2",
-    post: "p1",
-    content: "HW1 is due Friday at 11:59pm. Late submissions lose 10% per day.",
-    author: "678",
-    authorName: "Nick Fury",
-    authorRole: "FACULTY",
-    createdAt: "2026-03-03T20:15:00.000Z",
-  },
-];
+// export const MOCK_ANSWERS: PazzaAnswer[] = [
+//   {
+//     _id: "a1",
+//     post: "p1",
+//     content: "I think it's Sunday 11:59pm based on the calendar.",
+//     author: "234",
+//     authorName: "Bruce Wayne",
+//     authorRole: "STUDENT",
+//     createdAt: "2026-03-03T19:00:00.000Z",
+//   },
+//   {
+//     _id: "a2",
+//     post: "p1",
+//     content: "HW1 is due Friday at 11:59pm. Late submissions lose 10% per day.",
+//     author: "678",
+//     authorName: "Nick Fury",
+//     authorRole: "FACULTY",
+//     createdAt: "2026-03-03T20:15:00.000Z",
+//   },
+// ];
 
 // Separate from posts — replies nested on each follow-up
 export const MOCK_FOLLOWUPS: PazzaFollowup[] = [

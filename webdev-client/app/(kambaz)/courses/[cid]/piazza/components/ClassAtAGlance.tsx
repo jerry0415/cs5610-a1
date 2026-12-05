@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { useAccountContext } from "../../../../account/AccountContext";
-import { MOCK_ANSWERS } from "../mockData";
 import { computeGlanceStats } from "../utils/statsUtils";
 import * as client from "../../../client";
 import { sectionTitle } from "../styles";
@@ -15,13 +14,14 @@ export default function ClassAtAGlance() {
   const { currentUser } = useAccountContext();
   const [studentsEnrolled, setStudentsEnrolled] = useState(0);
   const posts = usePazzaStore((s) => s.posts);
+  const answers = usePazzaStore((s) => s.answers);
+  const loadAnswersForCourse = usePazzaStore((s) => s.loadAnswersForCourse);
 
   useEffect(() => {
     if (!courseId) return;
     client
       .findUsersForCourse(courseId)
       .then((users: { role?: string }[]) => {
-        // count students enrolled in the course
         const students = users.filter(
           (u) => u.role === "STUDENT" || u.role === "USER"
         );
@@ -30,12 +30,17 @@ export default function ClassAtAGlance() {
       .catch(() => setStudentsEnrolled(0));
   }, [courseId]);
 
-  const postIds = new Set(posts.map((p) => p._id));
-  const answers = MOCK_ANSWERS.filter((a) => postIds.has(a.post));
+  useEffect(() => {
+    if (!courseId) return;
+    loadAnswersForCourse(courseId);
+  }, [courseId, loadAnswersForCourse]);
+
+  const coursePosts = posts.filter((p) => p.course === courseId);
+  const courseAnswers = answers.filter((a) => a.course === courseId);
 
   const stats = computeGlanceStats(
-    posts,
-    answers,
+    coursePosts,
+    courseAnswers,
     currentUser?._id,
     studentsEnrolled
   );

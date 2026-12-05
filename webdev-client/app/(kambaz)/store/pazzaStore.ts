@@ -4,10 +4,12 @@ import { create } from "zustand";
 import type { PazzaFolder } from "../courses/[cid]/piazza/types";
 import * as client from "../courses/[cid]/piazza/client";
 import type { PazzaPost } from "../courses/[cid]/piazza/types";
+import type { PazzaAnswer } from "../courses/[cid]/piazza/types";
 
 type PazzaStore = {
   folders: PazzaFolder[];
   posts: PazzaPost[];
+  answers: PazzaAnswer[];
 
   // store updates
   setFolders: (folders: PazzaFolder[]) => void;
@@ -15,6 +17,7 @@ type PazzaStore = {
   updateFolderLocal: (folder: PazzaFolder) => void;
   removeFolders: (folderIds: string[]) => void;
   setPosts: (posts: PazzaPost[]) => void;
+  setAnswers: (answers: PazzaAnswer[]) => void;
 
   // API + store update in one place, to avoid having to maintain both separately
   loadFolders: (courseId: string) => Promise<void>;
@@ -29,13 +32,24 @@ type PazzaStore = {
   ) => Promise<void>;
   deletePostRemote: (postId: string) => Promise<void>;
   markPostViewedRemote: (postId: string, userId: string) => Promise<void>;
+  loadAnswers: (postId: string) => Promise<void>;
+  loadAnswersForCourse: (courseId: string) => Promise<void>;
+  createAnswerRemote: (answer: {
+    post: string;
+    course: string;
+    content: string;
+  }) => Promise<PazzaAnswer>;
+  updateAnswerRemote: (answerId: string, content: string) => Promise<void>;
+  deleteAnswerRemote: (answerId: string) => Promise<void>;
 };
 
 export const usePazzaStore = create<PazzaStore>((set) => ({
   folders: [],
   posts: [],
+  answers: [],
   setFolders: (folders) => set({ folders }),
   setPosts: (posts) => set({ posts }),
+  setAnswers: (answers) => set({ answers }),
   addFolder: (folder) => set((s) => ({ folders: [...s.folders, folder] })),
   updateFolderLocal: (folder) =>
     set((s) => ({
@@ -85,7 +99,11 @@ export const usePazzaStore = create<PazzaStore>((set) => ({
   },
   deletePostRemote: async (postId) => {
     await client.deletePost(postId);
-    set((s) => ({ posts: s.posts.filter((p) => p._id !== postId) }));
+    set((s) => ({
+      posts: s.posts.filter((p) => p._id !== postId),
+      // remove all answers for the post from UI as well
+      answers: s.answers.filter((a) => a.post !== postId),
+    }));
   },
   markPostViewedRemote: async (postId, userId) => {
     await client.markPostViewed(postId);
@@ -97,6 +115,37 @@ export const usePazzaStore = create<PazzaStore>((set) => ({
           ? { ...p, viewers: [...p.viewers, userId] }
           : p
       ),
+    }));
+  },
+  loadAnswers: async (postId) => {
+    const fetched = await client.findAnswersForPost(postId);
+    set((s) => ({
+      answers: [...s.answers.filter((a) => a.post !== postId), ...fetched],
+    }));
+  },
+  loadAnswersForCourse: async (courseId) => {
+    const fetched = await client.findAnswersForCourse(courseId);
+    set((s) => ({
+      answers: [...s.answers.filter((a) => a.course !== courseId), ...fetched],
+    }));
+  },
+  createAnswerRemote: async (answer) => {
+    const created = await client.createAnswer(answer);
+    set((s) => ({ answers: [...s.answers, created] }));
+    return created;
+  },
+  updateAnswerRemote: async (answerId, content) => {
+    await client.updateAnswer(answerId, { content });
+    set((s) => ({
+      answers: s.answers.map((a) =>
+        a._id === answerId ? { ...a, content } : a
+      ),
+    }));
+  },
+  deleteAnswerRemote: async (answerId) => {
+    await client.deleteAnswer(answerId);
+    set((s) => ({
+      answers: s.answers.filter((a) => a._id !== answerId),
     }));
   },
 }));
