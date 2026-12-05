@@ -123,3 +123,73 @@ export const findAnswersForCourse = async (courseId: string) => {
   });
   return data;
 };
+
+export const findFollowupsForPost = async (postId: string) => {
+  const { data } = await axios.get(`${PAZZA_API}/followups`, {
+    params: { postId },
+  });
+  return data;
+};
+
+export const createFollowup = async (fu: {
+  post: string;
+  course: string;
+  content: string;
+}) => {
+  const { data } = await axiosWithCredentials.post(
+    `${PAZZA_API}/followups`,
+    fu
+  );
+  return data;
+};
+
+export const updateFollowup = async (
+  id: string,
+  updates: { content?: string; resolved?: boolean }
+) => {
+  const { data } = await axiosWithCredentials.put(
+    `${PAZZA_API}/followups/${id}`,
+    updates
+  );
+  return data;
+};
+
+export const deleteFollowup = async (id: string) => {
+  const { data } = await axiosWithCredentials.delete(
+    `${PAZZA_API}/followups/${id}`
+  );
+  return data;
+};
+
+export const addFollowupReply = async (
+  followupId: string,
+  reply: { content: string; parentReply: string | null }
+) => {
+  const { data } = await axiosWithCredentials.post(
+    `${PAZZA_API}/followups/${followupId}/replies`,
+    reply
+  );
+  return data;
+};
+
+export const updateFollowupReply = async (
+  followupId: string,
+  replyId: string,
+  content: string
+) => {
+  const { data } = await axiosWithCredentials.put(
+    `${PAZZA_API}/followups/${followupId}/replies/${replyId}`,
+    { content }
+  );
+  return data;
+};
+
+export const deleteFollowupReply = async (
+  followupId: string,
+  replyId: string
+) => {
+  const { data } = await axiosWithCredentials.delete(
+    `${PAZZA_API}/followups/${followupId}/replies/${replyId}`
+  );
+  return data;
+};

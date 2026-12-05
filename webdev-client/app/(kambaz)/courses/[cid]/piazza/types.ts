@@ -45,6 +45,7 @@ export type PazzaReply = PazzaContentBase & {
 // follow-up targeting a post
 export type PazzaFollowup = PazzaContentBase & {
   post: string;
+  course: string;
   resolved: boolean;
   replies: PazzaReply[];
 };

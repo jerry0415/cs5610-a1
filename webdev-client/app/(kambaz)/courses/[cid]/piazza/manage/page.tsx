@@ -15,7 +15,7 @@ export default function ManageClassPage() {
   const folders = usePazzaStore((s) => s.folders);
   const loadFolders = usePazzaStore((s) => s.loadFolders);
 
-  const allowManage = isInstructor(currentUser) || true; // TODO: remove ||
+  const allowManage = isInstructor(currentUser);
 
   // Data loading here! Call the API through the store
   useEffect(() => {

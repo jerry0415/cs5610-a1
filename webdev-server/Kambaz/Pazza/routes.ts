@@ -1,11 +1,13 @@
 import FoldersDao from "./Folders/dao";
 import PostsDao from "./Posts/dao";
 import AnswersDao from "./Answers/dao";
+import FollowupsDao from "./Followups/dao";
 
 export default function PazzaRoutes(app) {
   const foldersDao = FoldersDao();
   const postsDao = PostsDao();
   const answersDao = AnswersDao();
+  const followupsDao = FollowupsDao();
 
   const findFolderById = async (req, res) => {
     const folder = await foldersDao.findFolderById(req.params.folderId);
@@ -83,6 +85,9 @@ export default function PazzaRoutes(app) {
     // when a post is deleted, delete all answers for that post
     await answersDao.deleteAnswersForPost(postId);
 
+    // when a post is deleted, delete all followups for that post
+    await followupsDao.deleteFollowupsForPost(postId);
+
     res.send(status);
   };
 
@@ -133,6 +138,54 @@ export default function PazzaRoutes(app) {
     res.send(await answersDao.deleteAnswer(req.params.answerId));
   };
 
+  const findFollowupsForPost = async (req, res) => {
+    const { postId } = req.query;
+    res.json(await followupsDao.findFollowupsForPost(postId));
+  };
+
+  const createFollowup = async (req, res) => {
+    const currentUser = req.session["currentUser"];
+    if (!currentUser) return res.sendStatus(401);
+    const created = await followupsDao.createFollowup({
+      ...req.body,
+      author: currentUser._id,
+    });
+    res.json(created);
+  };
+
+  const updateFollowup = async (req, res) => {
+    res.send(await followupsDao.updateFollowup(req.params.id, req.body));
+  };
+
+  const deleteFollowup = async (req, res) => {
+    res.send(await followupsDao.deleteFollowup(req.params.id));
+  };
+
+  const createReply = async (req, res) => {
+    const currentUser = req.session["currentUser"];
+    if (!currentUser) return res.sendStatus(401);
+    const created = await followupsDao.addReply(req.params.id, {
+      content: req.body.content,
+      author: currentUser._id,
+      parentReply: req.body.parentReply ?? null,
+    });
+    res.json(created);
+  };
+
+  const updateReply = async (req, res) => {
+    res.send(
+      await followupsDao.updateReply(
+        req.params.id,
+        req.params.replyId,
+        req.body.content,
+      ),
+    );
+  };
+
+  const deleteReply = async (req, res) => {
+    res.send(await followupsDao.deleteReply(req.params.id, req.params.replyId));
+  };
+
   // Folder routes
   app.get("/api/pazza/folders/:folderId", findFolderById);
   app.get("/api/pazza/courses/:courseId/folders", findFoldersForCourse);
@@ -154,4 +207,13 @@ export default function PazzaRoutes(app) {
   app.post("/api/pazza/answers", createAnswer);
   app.put("/api/pazza/answers/:answerId", updateAnswer);
   app.delete("/api/pazza/answers/:answerId", deleteAnswer);
+
+  // Followup routes
+  app.get("/api/pazza/followups", findFollowupsForPost);
+  app.post("/api/pazza/followups", createFollowup);
+  app.put("/api/pazza/followups/:id", updateFollowup);
+  app.delete("/api/pazza/followups/:id", deleteFollowup);
+  app.post("/api/pazza/followups/:id/replies", createReply);
+  app.put("/api/pazza/followups/:id/replies/:replyId", updateReply);
+  app.delete("/api/pazza/followups/:id/replies/:replyId", deleteReply);
 }

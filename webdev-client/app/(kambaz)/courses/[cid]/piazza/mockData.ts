@@ -1,9 +1,8 @@
-import type {
-  // PazzaFolder,
-  // PazzaPost,
-  PazzaAnswer,
-  PazzaFollowup,
-} from "./types";
+// import type {} from // PazzaFolder,
+// // PazzaPost,
+// // PazzaAnswer,
+// // PazzaFollowup,
+// "./types";
 
 // export const MOCK_FOLDERS: PazzaFolder[] = [
 //   { _id: "f1", name: "hw1", course: "RS101" },
@@ -80,33 +79,33 @@ import type {
 // ];
 
 // Separate from posts — replies nested on each follow-up
-export const MOCK_FOLLOWUPS: PazzaFollowup[] = [
-  {
-    _id: "fu1",
-    post: "p1",
-    content: "Does the late policy apply to the grace period too?",
-    author: "123",
-    authorName: "Tony Stark",
-    resolved: false,
-    createdAt: "2026-03-03T21:00:00.000Z",
-    replies: [
-      {
-        _id: "r1",
-        author: "678",
-        authorName: "Nick Fury",
-        content:
-          "No — grace period is separate. After that, late policy kicks in.",
-        parentReply: null,
-        createdAt: "2026-03-03T21:30:00.000Z",
-      },
-      {
-        _id: "r2",
-        author: "123",
-        authorName: "Tony Stark",
-        content: "Got it, thanks!",
-        parentReply: "r1", // reply-to-reply
-        createdAt: "2026-03-03T21:45:00.000Z",
-      },
-    ],
-  },
-];
+// export const MOCK_FOLLOWUPS: PazzaFollowup[] = [
+//   {
+//     _id: "fu1",
+//     post: "p1",
+//     content: "Does the late policy apply to the grace period too?",
+//     author: "123",
+//     authorName: "Tony Stark",
+//     resolved: false,
+//     createdAt: "2026-03-03T21:00:00.000Z",
+//     replies: [
+//       {
+//         _id: "r1",
+//         author: "678",
+//         authorName: "Nick Fury",
+//         content:
+//           "No — grace period is separate. After that, late policy kicks in.",
+//         parentReply: null,
+//         createdAt: "2026-03-03T21:30:00.000Z",
+//       },
+//       {
+//         _id: "r2",
+//         author: "123",
+//         authorName: "Tony Stark",
+//         content: "Got it, thanks!",
+//         parentReply: "r1", // reply-to-reply
+//         createdAt: "2026-03-03T21:45:00.000Z",
+//       },
+//     ],
+//   },
+// ];

@@ -5,11 +5,13 @@ import type { PazzaFolder } from "../courses/[cid]/piazza/types";
 import * as client from "../courses/[cid]/piazza/client";
 import type { PazzaPost } from "../courses/[cid]/piazza/types";
 import type { PazzaAnswer } from "../courses/[cid]/piazza/types";
+import type { PazzaFollowup } from "../courses/[cid]/piazza/types";
 
 type PazzaStore = {
   folders: PazzaFolder[];
   posts: PazzaPost[];
   answers: PazzaAnswer[];
+  followups: PazzaFollowup[];
 
   // store updates
   setFolders: (folders: PazzaFolder[]) => void;
@@ -18,6 +20,7 @@ type PazzaStore = {
   removeFolders: (folderIds: string[]) => void;
   setPosts: (posts: PazzaPost[]) => void;
   setAnswers: (answers: PazzaAnswer[]) => void;
+  setFollowups: (followups: PazzaFollowup[]) => void;
 
   // API + store update in one place, to avoid having to maintain both separately
   loadFolders: (courseId: string) => Promise<void>;
@@ -41,15 +44,39 @@ type PazzaStore = {
   }) => Promise<PazzaAnswer>;
   updateAnswerRemote: (answerId: string, content: string) => Promise<void>;
   deleteAnswerRemote: (answerId: string) => Promise<void>;
+
+  loadFollowups: (postId: string) => Promise<void>;
+  createFollowupRemote: (fu: {
+    post: string;
+    course: string;
+    content: string;
+  }) => Promise<PazzaFollowup>;
+  updateFollowupRemote: (
+    id: string,
+    updates: { content?: string; resolved?: boolean }
+  ) => Promise<void>;
+  deleteFollowupRemote: (id: string) => Promise<void>;
+  addReplyRemote: (
+    followupId: string,
+    reply: { content: string; parentReply: string | null }
+  ) => Promise<void>;
+  updateReplyRemote: (
+    followupId: string,
+    replyId: string,
+    content: string
+  ) => Promise<void>;
+  deleteReplyRemote: (followupId: string, replyId: string) => Promise<void>;
 };
 
 export const usePazzaStore = create<PazzaStore>((set) => ({
   folders: [],
   posts: [],
   answers: [],
+  followups: [],
   setFolders: (folders) => set({ folders }),
   setPosts: (posts) => set({ posts }),
   setAnswers: (answers) => set({ answers }),
+  setFollowups: (followups) => set({ followups }),
   addFolder: (folder) => set((s) => ({ folders: [...s.folders, folder] })),
   updateFolderLocal: (folder) =>
     set((s) => ({
@@ -103,6 +130,7 @@ export const usePazzaStore = create<PazzaStore>((set) => ({
       posts: s.posts.filter((p) => p._id !== postId),
       // remove all answers for the post from UI as well
       answers: s.answers.filter((a) => a.post !== postId),
+      followups: s.followups.filter((f) => f.post !== postId),
     }));
   },
   markPostViewedRemote: async (postId, userId) => {
@@ -146,6 +174,67 @@ export const usePazzaStore = create<PazzaStore>((set) => ({
     await client.deleteAnswer(answerId);
     set((s) => ({
       answers: s.answers.filter((a) => a._id !== answerId),
+    }));
+  },
+  loadFollowups: async (postId) => {
+    const fetched = await client.findFollowupsForPost(postId);
+    set((s) => ({
+      followups: [...s.followups.filter((f) => f.post !== postId), ...fetched],
+    }));
+  },
+  createFollowupRemote: async (fu) => {
+    const created = await client.createFollowup(fu);
+    set((s) => ({ followups: [...s.followups, created] }));
+    return created;
+  },
+  updateFollowupRemote: async (id, updates) => {
+    await client.updateFollowup(id, updates);
+    set((s) => ({
+      followups: s.followups.map((f) =>
+        f._id === id ? { ...f, ...updates } : f
+      ),
+    }));
+  },
+  deleteFollowupRemote: async (id) => {
+    await client.deleteFollowup(id);
+    set((s) => ({
+      followups: s.followups.filter((f) => f._id !== id),
+    }));
+  },
+  addReplyRemote: async (followupId, reply) => {
+    const created = await client.addFollowupReply(followupId, reply);
+    set((s) => ({
+      followups: s.followups.map((f) =>
+        f._id === followupId ? { ...f, replies: [...f.replies, created] } : f
+      ),
+    }));
+  },
+  updateReplyRemote: async (followupId, replyId, content) => {
+    await client.updateFollowupReply(followupId, replyId, content);
+    set((s) => ({
+      followups: s.followups.map((f) =>
+        f._id === followupId
+          ? {
+              ...f,
+              replies: f.replies.map((r) =>
+                r._id === replyId ? { ...r, content } : r
+              ),
+            }
+          : f
+      ),
+    }));
+  },
+  deleteReplyRemote: async (followupId, replyId) => {
+    await client.deleteFollowupReply(followupId, replyId);
+    set((s) => ({
+      followups: s.followups.map((f) =>
+        f._id === followupId
+          ? {
+              ...f,
+              replies: f.replies.filter((r) => r._id !== replyId),
+            }
+          : f
+      ),
     }));
   },
 }));
