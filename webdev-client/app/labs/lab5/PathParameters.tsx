@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 export default function PathParameters() {
-  const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER;
+  const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER_FINAL;
   const [a, setA] = useState("34");
   const [b, setB] = useState("23");
 

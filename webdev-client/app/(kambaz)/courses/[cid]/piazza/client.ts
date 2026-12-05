@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER;
+const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER_FINAL;
 const PAZZA_API = `${HTTP_SERVER}/api/pazza`;
 
 // create axios instance with credentials, so that we have session cookies sent with requests

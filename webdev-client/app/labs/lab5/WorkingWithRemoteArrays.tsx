@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 export default function WorkingWithRemoteArrays() {
-  const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER;
+  const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER_FINAL;
   const API = `${HTTP_SERVER}/lab5/todos`;
   const [todo, setTodo] = useState({
     id: "1",
@@ -64,9 +64,7 @@ export default function WorkingWithRemoteArrays() {
         id="wd-todo-completed"
         type="checkbox"
         checked={todo.completed}
-        onChange={(e) =>
-          setTodo({ ...todo, completed: e.target.checked })
-        }
+        onChange={(e) => setTodo({ ...todo, completed: e.target.checked })}
       />
       <br />
       <a
@@ -78,9 +76,7 @@ export default function WorkingWithRemoteArrays() {
       <input
         id="wd-todo-description"
         value={todo.description}
-        onChange={(e) =>
-          setTodo({ ...todo, description: e.target.value })
-        }
+        onChange={(e) => setTodo({ ...todo, description: e.target.value })}
       />
     </div>
   );

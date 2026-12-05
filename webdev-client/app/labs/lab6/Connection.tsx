@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 export default function DBConnection() {
-  const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER;
+  const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER_FINAL;
   const [connectionStatus, setConnectionStatus] = useState(
     "Click to read the connection status."
   );
