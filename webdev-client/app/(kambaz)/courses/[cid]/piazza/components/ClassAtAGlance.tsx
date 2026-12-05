@@ -50,23 +50,32 @@ export default function ClassAtAGlance() {
       id="wd-pazza-cgs"
       className="max-w-md space-y-2 text-sm text-neutral-800"
     >
-      <h3 className={sectionTitle}>Class at a Glance</h3>
-      <p>{stats.unread} unread post(s)</p>
-      <p>{stats.unanswered} unanswered post(s)</p>
+      <h3 className="font-semibold mt-4">Class at a Glance</h3>
       <p>
-        {stats.totalPosts} total post{stats.totalPosts === 1 ? "" : "s"}
+        <span className="font-bold">{stats.unread}</span> unread post(s)
       </p>
       <p>
-        {stats.instructorResponses} instructor response
-        {stats.instructorResponses === 1 ? "" : "s"}
+        {" "}
+        <span className="font-bold">{stats.unanswered}</span> unanswered post(s)
       </p>
       <p>
-        {stats.studentResponses} student response
-        {stats.studentResponses === 1 ? "" : "s"}
+        {" "}
+        <span className="font-bold">{stats.totalPosts}</span> total post(s)
       </p>
       <p>
-        {stats.studentsEnrolled} student
-        {stats.studentsEnrolled === 1 ? "" : "s"} enrolled
+        {" "}
+        <span className="font-bold">{stats.instructorResponses}</span>{" "}
+        instructor response(s)
+      </p>
+      <p>
+        {" "}
+        <span className="font-bold">{stats.studentResponses}</span> student
+        response(s){" "}
+      </p>
+      <p>
+        {" "}
+        <span className="font-bold">{stats.studentsEnrolled}</span> student(s)
+        enrolled{" "}
       </p>
     </div>
   );

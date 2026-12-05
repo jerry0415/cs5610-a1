@@ -32,8 +32,7 @@ export default function PazzaLayout({
   const loadFolders = usePazzaStore((s) => s.loadFolders);
   const loadPosts = usePazzaStore((s) => s.loadPosts);
 
-  // TODO: make it visible for easy debugging, revert later
-  const instructor = isInstructor(currentUser) || true;
+  const instructor = isInstructor(currentUser);
 
   // Data loading here! Call the API through the store
   useEffect(() => {
@@ -83,10 +82,15 @@ export default function PazzaLayout({
           ) : null}
         </nav>
         <span className="ml-auto text-sm font-bold">
-          {currentUser
-            ? `${currentUser.firstName ?? ""} ${currentUser.lastName ?? ""}`.trim() ||
-              currentUser.username
-            : ""}
+          <span className="ml-auto flex flex-col items-end leading-tight">
+            <span className="text-sm font-bold">
+              {`${currentUser.firstName ?? ""} ${currentUser.lastName ?? ""}`.trim() ||
+                currentUser.username}
+            </span>
+            <span className="text-xs font-normal text-neutral-500">
+              {instructor ? "Instructor" : "Student"}
+            </span>
+          </span>
         </span>
       </header>
 

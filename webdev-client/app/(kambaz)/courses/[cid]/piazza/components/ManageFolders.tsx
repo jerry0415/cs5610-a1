@@ -53,7 +53,10 @@ export default function ManageFolders({ folders, courseId }: Props) {
 
   return (
     <div id="wd-pazza-mfs" className="max-w-lg space-y-4">
-      <h3 className="font-semibold">Configure Class Folders</h3>
+      <h3 className="font-semibold mt-4">Configure Class Folders</h3>
+      <p className="text-sm text-neutral-500">
+        Create and manage folders for your class.
+      </p>
 
       <div className="flex gap-2">
         <input
@@ -69,18 +72,18 @@ export default function ManageFolders({ folders, courseId }: Props) {
         >
           Add Folder
         </button>
+
+        <button
+          type="button"
+          className={btnSecondary}
+          disabled={selectedIds.length === 0}
+          onClick={deleteSelected}
+        >
+          Delete selected folders
+        </button>
       </div>
 
-      <button
-        type="button"
-        className={btnSecondary}
-        disabled={selectedIds.length === 0}
-        onClick={deleteSelected}
-      >
-        Delete selected folders
-      </button>
-
-      <ul className="space-y-2">
+      <ul className="space-y-2 pl-0">
         {folders.map((f) => (
           <li
             key={f._id}

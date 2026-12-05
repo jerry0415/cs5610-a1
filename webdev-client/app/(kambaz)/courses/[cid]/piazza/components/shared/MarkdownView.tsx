@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 
+// load when necessary
 const Markdown = dynamic(
   () => import("@uiw/react-md-editor").then((m) => m.default.Markdown),
   { ssr: false }

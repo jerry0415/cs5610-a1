@@ -141,6 +141,7 @@ export default function NewPostForm({
 
   return (
     <div id="wd-pazza-nps" className="max-w-2xl space-y-4">
+      <h3 className="font-semibold">{isEdit ? "Edit Post" : "New Post"}</h3>
       <div className="flex gap-4 text-sm">
         <label className="flex items-center gap-1">
           <input
