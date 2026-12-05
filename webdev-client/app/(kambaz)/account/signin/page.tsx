@@ -10,9 +10,10 @@ const inputClass =
   "mb-2 w-full rounded border border-neutral-300 bg-white px-3 py-2 text-sm";
 
 export default function Signin() {
+  // TODO: added for easy debugging and signing in as instructor
   const [credentials, setCredentials] = useState({
-    username: "",
-    password: "",
+    username: "bruce_banner",
+    password: "banner123",
   });
   const { setCurrentUser } = useAccountContext();
   const router = useRouter();

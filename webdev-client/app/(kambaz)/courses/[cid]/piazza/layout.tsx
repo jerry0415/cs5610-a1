@@ -8,6 +8,7 @@ import { isInstructor } from "./utils/permissions";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { tabClass, tabActive } from "./styles";
+import { usePazzaStore } from "../../../store/pazzaStore";
 
 // for rich text editing
 import "@uiw/react-md-editor/markdown-editor.css";
@@ -28,9 +29,15 @@ export default function PazzaLayout({
 
   const pathname = usePathname() ?? "";
   const isManage = pathname.startsWith(`${base}/manage`);
+  const loadFolders = usePazzaStore((s) => s.loadFolders);
 
   // TODO: make it visible for easy debugging, revert later
   const instructor = isInstructor(currentUser) || true;
+
+  // Data loading here! Call the API through the store
+  useEffect(() => {
+    if (courseId) loadFolders(courseId);
+  }, [courseId, loadFolders]);
 
   // I'm adding a login guard here so that enrollment data is used
   useEffect(() => {

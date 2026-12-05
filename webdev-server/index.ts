@@ -7,9 +7,9 @@ import Lab5 from "./Lab5/index";
 import UserRoutes from "./Kambaz/Users/routes";
 import CourseRoutes from "./Kambaz/Courses/routes";
 import ModuleRoutes from "./Kambaz/Modules/routes";
-import db from "./Kambaz/Database";
 import mongoose from "mongoose";
 import AssignmentRoutes from "./Kambaz/Assignments/routes";
+import PazzaRoutes from "./Kambaz/Pazza/routes";
 
 const CONNECTION_STRING =
   process.env.DATABASE_CONNECTION_STRING || "mongodb://127.0.0.1:27017/kambaz";
@@ -61,6 +61,7 @@ UserRoutes(app);
 CourseRoutes(app);
 ModuleRoutes(app);
 AssignmentRoutes(app);
+PazzaRoutes(app);
 const port = process.env.PORT || 4000;
 app.listen(port, () => {
   console.log(`Server listening on ${port}`);

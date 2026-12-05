@@ -1,21 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import type { PazzaFolder } from "../types";
-import {
-  inputFull,
-  textareaClass,
-  errorText,
-  btnPrimary,
-  btnSecondary,
-} from "../styles";
+import { inputFull, errorText, btnPrimary, btnSecondary } from "../styles";
 import dynamic from "next/dynamic";
 import type { PazzaPost } from "../types";
+import { usePazzaStore } from "../../../../store/pazzaStore";
 
 const MDEditor = dynamic(() => import("@uiw/react-md-editor"), { ssr: false });
 
 type Props = {
-  folders: PazzaFolder[];
   onCancel: () => void;
   onCreated: (postId: string) => void;
   onUpdated: (postId: string) => void;
@@ -24,18 +17,18 @@ type Props = {
 
 // track inline form errors
 type FormErrors = {
-  folders?: string;
   summary?: string;
   details?: string;
+  folders?: string;
 };
 
 export default function NewPostForm({
-  folders,
   initialPost,
   onCancel,
   onCreated,
   onUpdated,
 }: Props) {
+  const folders = usePazzaStore((s) => s.folders);
   const isEdit = Boolean(initialPost);
 
   // seed from initialPost to support edit

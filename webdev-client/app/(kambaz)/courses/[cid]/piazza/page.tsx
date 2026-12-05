@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import FolderFilters from "./components/FolderFilters";
-import { MOCK_FOLDERS } from "./mockData";
 import PostsSidebar from "./components/PostsSidebar";
 import ClassAtAGlance from "./components/ClassAtAGlance";
 import NewPostForm from "./components/NewPostForm";
@@ -41,7 +40,6 @@ export default function Piazza() {
   return (
     <div id="wd-piazza">
       <FolderFilters
-        folders={MOCK_FOLDERS}
         selectedFolderId={selectedFolderId}
         onSelect={setSelectedFolderId}
       />
@@ -62,7 +60,6 @@ export default function Piazza() {
           )}
           {panel === "new" && (
             <NewPostForm
-              folders={MOCK_FOLDERS}
               initialPost={
                 selectedPostId
                   ? MOCK_POSTS.find((p) => p._id === selectedPostId)

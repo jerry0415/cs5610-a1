@@ -1,19 +1,16 @@
 "use client";
 
-import type { PazzaFolder } from "../types";
 import { folderChipClass } from "../styles";
+import { usePazzaStore } from "../../../../store/pazzaStore";
 
 type Props = {
-  folders: PazzaFolder[];
   selectedFolderId: string | null;
   onSelect: (folderId: string | null) => void;
 };
 
-export default function FolderFilters({
-  folders,
-  selectedFolderId,
-  onSelect,
-}: Props) {
+export default function FolderFilters({ selectedFolderId, onSelect }: Props) {
+  const folders = usePazzaStore((s) => s.folders);
+
   return (
     <div
       id="wd-pazza-folder-filters"

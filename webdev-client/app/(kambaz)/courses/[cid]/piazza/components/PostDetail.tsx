@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { MOCK_FOLDERS, MOCK_POSTS } from "../mockData";
+import { MOCK_POSTS } from "../mockData";
 import { useAccountContext } from "@/app/(kambaz)/account/AccountContext";
 import { canManageContent } from "../utils/permissions";
 import { btnLink, btnGhost } from "../styles";

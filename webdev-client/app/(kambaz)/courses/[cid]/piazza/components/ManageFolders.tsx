@@ -3,18 +3,21 @@
 import { useState } from "react";
 import type { PazzaFolder } from "../types";
 import { inputClass, btnPrimary, btnSecondary } from "../styles";
+import { usePazzaStore } from "../../../../store/pazzaStore";
 
 type Props = {
   folders: PazzaFolder[];
   courseId: string;
-  onChange: (folders: PazzaFolder[]) => void;
 };
 
-export default function ManageFolders({ folders, courseId, onChange }: Props) {
+export default function ManageFolders({ folders, courseId }: Props) {
   const [newName, setNewName] = useState("");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
+  const createFolder = usePazzaStore((s) => s.createFolder);
+  const deleteFoldersRemote = usePazzaStore((s) => s.deleteFoldersRemote);
+  const renameFolder = usePazzaStore((s) => s.renameFolder);
 
   const toggleSelect = (id: string) => {
     setSelectedIds((prev) =>
@@ -22,18 +25,16 @@ export default function ManageFolders({ folders, courseId, onChange }: Props) {
     );
   };
 
-  const addFolder = () => {
+  const addFolder = async () => {
     const name = newName.trim();
     if (!name) return;
-    onChange([
-      ...folders,
-      { _id: `f-${folders.length + 1}`, name, course: courseId },
-    ]);
+    await createFolder(courseId, name);
     setNewName("");
   };
 
-  const deleteSelected = () => {
-    onChange(folders.filter((f) => !selectedIds.includes(f._id)));
+  const deleteSelected = async () => {
+    if (selectedIds.length === 0) return;
+    await deleteFoldersRemote(selectedIds);
     setSelectedIds([]);
   };
 
@@ -42,13 +43,11 @@ export default function ManageFolders({ folders, courseId, onChange }: Props) {
     setEditName(f.name);
   };
 
-  const saveEdit = () => {
+  const saveEdit = async () => {
     if (!editingId) return;
-    onChange(
-      folders.map((f) =>
-        f._id === editingId ? { ...f, name: editName.trim() || f.name } : f
-      )
-    );
+    const name = editName.trim();
+    if (!name) return;
+    await renameFolder({ _id: editingId, name });
     setEditingId(null);
   };
 
