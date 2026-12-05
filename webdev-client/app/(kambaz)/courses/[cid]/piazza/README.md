@@ -9,7 +9,7 @@ Mingxuan Liu
 - Client repo: [https://github.com/jerry0415/cs5610-a1/tree/final-pazza](https://github.com/jerry0415/cs5610-a1/tree/final-pazza)
 - Server repo: [https://github.com/jerry0415/webdev-server/tree/final-pazza](https://github.com/jerry0415/webdev-server/tree/final-pazza)
 - Deployed client: [https://cs5610-a1-git-final-pazza-jerry-l2.vercel.app/](https://cs5610-a1-git-final-pazza-jerry-l2.vercel.app/)
-- Deployed API: [https://webdev-server-fcod.onrender.com](https://webdev-server-fcod.onrender.com)
+- Deployed API: [https://webdev-server-1-j8ts.onrender.com](https://webdev-server-1-j8ts.onrender.com)
 
 ## Mongo Collection Design
 
