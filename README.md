@@ -1,2 +1,2 @@
-Seciont: CS5610-09
+Section: CS5610-09
 Name: Mingxuan Liu
