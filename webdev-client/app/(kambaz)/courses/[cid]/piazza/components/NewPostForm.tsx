@@ -7,6 +7,7 @@ import type { PazzaPost } from "../types";
 import { usePazzaStore } from "../../../../store/pazzaStore";
 
 const MDEditor = dynamic(() => import("@uiw/react-md-editor"), { ssr: false });
+import { useParams } from "next/navigation";
 
 type Props = {
   onCancel: () => void;
@@ -28,8 +29,13 @@ export default function NewPostForm({
   onCreated,
   onUpdated,
 }: Props) {
+  const createPost = usePazzaStore((s) => s.createPost);
+  const updatePostRemote = usePazzaStore((s) => s.updatePostRemote);
+
   const folders = usePazzaStore((s) => s.folders);
   const isEdit = Boolean(initialPost);
+  const { cid } = useParams();
+  const courseId = typeof cid === "string" ? cid : "";
 
   // seed from initialPost to support edit
   const [type, setType] = useState<"QUESTION" | "NOTE">(
@@ -53,7 +59,7 @@ export default function NewPostForm({
     setErrors((prev) => ({ ...prev, folders: undefined }));
   };
 
-  const submit = () => {
+  const submit = async () => {
     const err: FormErrors = {};
     if (selectedFolderIds.length === 0) {
       err.folders = "Select at least one folder";
@@ -69,9 +75,25 @@ export default function NewPostForm({
     if (Object.keys(err).length > 0) return;
 
     if (isEdit && initialPost) {
-      onUpdated?.(initialPost._id); // later: API update with form values
+      await updatePostRemote(initialPost._id, {
+        type,
+        summary,
+        details,
+        folders: selectedFolderIds,
+        visibility,
+      });
+      onUpdated(initialPost._id);
     } else {
-      onCreated("create mock");
+      const created = await createPost({
+        type,
+        summary,
+        course: courseId,
+        details,
+        folders: selectedFolderIds,
+        visibility,
+        visibleTo: [],
+      });
+      onCreated(created._id);
     }
   };
 

@@ -6,7 +6,8 @@ import PostsSidebar from "./components/PostsSidebar";
 import ClassAtAGlance from "./components/ClassAtAGlance";
 import NewPostForm from "./components/NewPostForm";
 import PostDetail from "./components/PostDetail";
-import { MOCK_POSTS } from "./mockData";
+import { usePazzaStore } from "../../../store/pazzaStore";
+import type { PazzaPost } from "./types";
 
 // What to be displayed in the post screen
 type Panel = "glance" | "new" | "detail";
@@ -16,6 +17,7 @@ export default function Piazza() {
   const [selectedFolderId, setSelectedFolderId] = useState<string | null>(null);
   const [panel, setPanel] = useState<Panel>("glance");
   const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
+  const posts = usePazzaStore((s) => s.posts);
 
   const openNewPost = () => {
     // clears any selected post
@@ -62,7 +64,7 @@ export default function Piazza() {
             <NewPostForm
               initialPost={
                 selectedPostId
-                  ? MOCK_POSTS.find((p) => p._id === selectedPostId)
+                  ? posts.find((p: PazzaPost) => p._id === selectedPostId)
                   : undefined
               }
               onCancel={() =>

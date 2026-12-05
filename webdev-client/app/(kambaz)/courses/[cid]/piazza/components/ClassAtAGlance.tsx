@@ -3,16 +3,18 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { useAccountContext } from "../../../../account/AccountContext";
-import { MOCK_ANSWERS, MOCK_POSTS } from "../mockData";
+import { MOCK_ANSWERS } from "../mockData";
 import { computeGlanceStats } from "../utils/statsUtils";
 import * as client from "../../../client";
 import { sectionTitle } from "../styles";
+import { usePazzaStore } from "../../../../store/pazzaStore";
 
 export default function ClassAtAGlance() {
   const { cid } = useParams();
   const courseId = typeof cid === "string" ? cid : "";
   const { currentUser } = useAccountContext();
   const [studentsEnrolled, setStudentsEnrolled] = useState(0);
+  const posts = usePazzaStore((s) => s.posts);
 
   useEffect(() => {
     if (!courseId) return;
@@ -28,8 +30,6 @@ export default function ClassAtAGlance() {
       .catch(() => setStudentsEnrolled(0));
   }, [courseId]);
 
-  // filter posts and answers by course id, will be via API later
-  const posts = MOCK_POSTS.filter((p) => p.course === courseId);
   const postIds = new Set(posts.map((p) => p._id));
   const answers = MOCK_ANSWERS.filter((a) => postIds.has(a.post));
 

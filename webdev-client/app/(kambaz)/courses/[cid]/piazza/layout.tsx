@@ -30,14 +30,17 @@ export default function PazzaLayout({
   const pathname = usePathname() ?? "";
   const isManage = pathname.startsWith(`${base}/manage`);
   const loadFolders = usePazzaStore((s) => s.loadFolders);
+  const loadPosts = usePazzaStore((s) => s.loadPosts);
 
   // TODO: make it visible for easy debugging, revert later
   const instructor = isInstructor(currentUser) || true;
 
   // Data loading here! Call the API through the store
   useEffect(() => {
-    if (courseId) loadFolders(courseId);
-  }, [courseId, loadFolders]);
+    if (!courseId) return;
+    loadFolders(courseId);
+    loadPosts(courseId);
+  }, [courseId, loadFolders, loadPosts]);
 
   // I'm adding a login guard here so that enrollment data is used
   useEffect(() => {

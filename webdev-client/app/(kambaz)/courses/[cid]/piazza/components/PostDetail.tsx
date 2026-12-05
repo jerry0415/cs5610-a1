@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { MOCK_POSTS } from "../mockData";
 import { useAccountContext } from "@/app/(kambaz)/account/AccountContext";
 import { canManageContent } from "../utils/permissions";
 import { btnLink, btnGhost } from "../styles";
 import MarkdownView from "./shared/MarkdownView";
 import AnswersSection from "./AnswersSection";
 import FollowupDiscussion from "./FollowupDiscussion";
+import { usePazzaStore } from "../../../../store/pazzaStore";
 
 type Props = {
   postId: string;
@@ -19,7 +19,8 @@ function formatTime(iso: string) {
 }
 
 export default function PostDetail({ postId, onEditPost }: Props) {
-  const post = MOCK_POSTS.find((p) => p._id === postId);
+  const post = usePazzaStore((s) => s.posts.find((p) => p._id === postId));
+  const folders = usePazzaStore((s) => s.folders);
   const { currentUser } = useAccountContext();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -36,8 +37,10 @@ export default function PostDetail({ postId, onEditPost }: Props) {
   if (!post) return <p className="text-sm text-neutral-500">Post not found</p>;
 
   const canManage = canManageContent(currentUser, post.author);
+
+  // list of folder names for the post
   const folderNames = post.folders
-    .map((id) => MOCK_FOLDERS.find((f) => f._id === id)?.name ?? id)
+    .map((id) => folders.find((f) => f._id === id)?.name ?? id)
     .join(", ");
 
   return (

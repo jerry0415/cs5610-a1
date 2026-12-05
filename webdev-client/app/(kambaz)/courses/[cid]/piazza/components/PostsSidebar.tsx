@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { MOCK_POSTS } from "../mockData";
+import { usePazzaStore } from "../../../../store/pazzaStore";
 import PostWeekGroups from "./PostWeekGroups";
 import { btnIcon, btnPrimary, inputFull } from "../styles";
 
@@ -20,14 +20,12 @@ export default function PostsSidebar({
     setExpanded(!expanded);
   };
 
-  const posts = MOCK_POSTS.filter((p) =>
-    selectedFolderId ? p.folders.includes(selectedFolderId) : true
-  )
+  const posts = usePazzaStore((s) => s.posts)
+    .filter((p) =>
+      selectedFolderId ? p.folders.includes(selectedFolderId) : true
+    )
     .slice()
-    .sort(
-      (a, b) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    );
+    .sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt));
 
   if (!expanded) {
     return (

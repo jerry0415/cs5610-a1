@@ -11,13 +11,14 @@ export type PazzaPost = {
   summary: string;
   details: string;
   folders: string[];
+  visibility: "EVERYONE" | "SELECTED";
+  visibleTo: string[];
   author: string;
   authorRole: "STUDENT" | "FACULTY" | "TA" | "ADMIN";
   createdAt: string;
-  views: number;
+  updatedAt?: string;
   viewers: string[];
 };
-
 export type PazzaAuthorRole = "STUDENT" | "FACULTY" | "TA" | "ADMIN";
 
 /** Shared fields for answer / follow-up / reply body content */
